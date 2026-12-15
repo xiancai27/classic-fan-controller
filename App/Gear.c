@@ -4,7 +4,7 @@
 #include "Key.h"
 #include "Motor.h"
 #include "Swing.h"
-#include "InfraredSensor.h"
+#include "Infrared.h"
 
 static uint8_t Gear = 0;								// 挡位
 static int16_t Speed = 0;										// 速度

@@ -15,13 +15,13 @@
 #include "stm32f10x.h"                  // Device header
 
 /* 直流电机PWM初始化（指定多通道） */
-void PWM_Motor_Init(void)										// 私有函数作用域为当前.c，方便模块化封装
+void PWM_Motor_Init(void)										
 {
 	//配置GPIO			
 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA, ENABLE);
 	GPIO_InitTypeDef GPIO_Initstructure;		
 	GPIO_Initstructure.GPIO_Mode = GPIO_Mode_AF_PP;		
-	GPIO_Initstructure.GPIO_Pin = GPIO_Pin_2;
+	GPIO_Initstructure.GPIO_Pin = GPIO_Pin_0 | GPIO_Pin_1;				
 	GPIO_Initstructure.GPIO_Speed = GPIO_Speed_50MHz;	
 	GPIO_Init(GPIOA, &GPIO_Initstructure);			
 	
@@ -38,7 +38,7 @@ void PWM_Motor_Init(void)										// 私有函数作用域为当前.c，方便�
 	TIM_TimeBaseInitStructure.TIM_Period = 100 - 1;						// 改	ARR：72M / 72 / X = 10000	X = 100
 	TIM_TimeBaseInitStructure.TIM_Prescaler = 72 - 1;					// 改	PSC
 	TIM_TimeBaseInitStructure.TIM_RepetitionCounter = 0;				// 重复计数器（高级定时器才有）
-	TIM_TimeBaseInit(TIM2, &TIM_TimeBaseInitStructure);
+	TIM_TimeBaseInit(TIM2, &TIM_TimeBaseInitStructure);					// 改
 
 	//配置PWM（带N的参数属于高级定时器）
 	TIM_OCInitTypeDef TIM_OCInitStructure;
@@ -47,15 +47,15 @@ void PWM_Motor_Init(void)										// 私有函数作用域为当前.c，方便�
 	TIM_OCInitStructure.TIM_OCPolarity = TIM_OCPolarity_High;			// 有效电平为高电平
 	TIM_OCInitStructure.TIM_OutputState = TIM_OutputState_Enable;
 	TIM_OCInitStructure.TIM_Pulse = 0;	 								// 改	CCR（封装为函数，方便修改）	
-	TIM_OC3Init(TIM2, &TIM_OCInitStructure);							// 改	配置PWMA（TIM2CH3）
-	TIM_OC4Init(TIM2, &TIM_OCInitStructure);							// 改	配置PWMB（TIM2CH4）
+	TIM_OC1Init(TIM2, &TIM_OCInitStructure);							// 改	配置PWMA（TIM2CH1）
+	TIM_OC2Init(TIM2, &TIM_OCInitStructure);							// 改	配置PWMB（TIM2CH2）
 
 	//启动定时器
 	TIM_Cmd(TIM2,ENABLE);												// 改
 }
 
 /* 舵机PWM初始化（指定单通道） */
-void PWM_Servo_Init(void)										// 私有函数作用域为当前.c，方便模块化封装
+void PWM_Servo_Init(void)										
 {
 	//配置GPIO			
 	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOB, ENABLE);
@@ -94,12 +94,17 @@ void PWM_Servo_Init(void)										// 私有函数作用域为当前.c，方便�
 }	
 
 /* 封装修改CCR的函数 */
-void PWM_SetCompare3_TIM2(uint16_t Compare)		// CCR寄存器		占空比 = CCR / (ARR + 1) = CCR / 100
+void PWM_SetCompare1_TIM2(uint16_t Compare)								// CCR寄存器		占空比 = CCR / (ARR + 1) = CCR / 100
 {
-	TIM_SetCompare3(TIM2, Compare);				// PA2（TIM2CH3）	TIM_SetCompareX代表CCR的通道X	
+	TIM_SetCompare1(TIM2, Compare);										// PA0（TIM2CH1）	TIM_SetCompareX代表CCR的通道X	
 }
 
-void PWM_SetCompare3_TIM3(uint16_t Compare)		// CCR寄存器		占空比 = CCR / (ARR + 1) = CCR / 20000
+void PWM_SetCompare2_TIM2(uint16_t Compare)								// CCR寄存器		占空比 = CCR / (ARR + 1) = CCR / 100
 {
-	TIM_SetCompare3(TIM3, Compare);				// PB1（TIM3CH3）	TIM_SetCompareX代表CCR的通道X	
+	TIM_SetCompare2(TIM2, Compare);										// PA1（TIM2CH2）	TIM_SetCompareX代表CCR的通道X	
+}
+
+void PWM_SetCompare3_TIM3(uint16_t Compare)								// CCR寄存器		占空比 = CCR / (ARR + 1) = CCR / 20000
+{
+	TIM_SetCompare3(TIM3, Compare);										// PB0（TIM3CH3）	TIM_SetCompareX代表CCR的通道X	
 }

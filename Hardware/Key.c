@@ -1,4 +1,4 @@
-//°´¼ü£¬Ò»¶Ë½Óµ¥Æ¬»úÒı½Å£¬Ò»¶Ë½ÓGND
+//æŒ‰é”®ï¼Œä¸€ç«¯æ¥å•ç‰‡æœºå¼•è„šï¼Œä¸€ç«¯æ¥GND
 
 #include "stm32f10x.h"                  // Device header
 
@@ -6,21 +6,21 @@
 
 void Key_Init(void)
 {
-	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOB,ENABLE);	
+	RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA, ENABLE);	
 	GPIO_InitTypeDef GPIO_Initstructure;		
-	GPIO_Initstructure.GPIO_Mode = GPIO_Mode_IPU;				// ÉÏÀ­ÊäÈë£¬ÓëReadInputDataBitÁ¬ÓÃ
-	GPIO_Initstructure.GPIO_Pin = GPIO_Pin_1 | GPIO_Pin_11;
+	GPIO_Initstructure.GPIO_Mode = GPIO_Mode_IPU;				// ä¸Šæ‹‰è¾“å…¥ï¼Œä¸ReadInputDataBitè¿ç”¨
+	GPIO_Initstructure.GPIO_Pin = GPIO_Pin_4 | GPIO_Pin_5;
 	GPIO_Initstructure.GPIO_Speed = GPIO_Speed_50MHz;		
-	GPIO_Init(GPIOB, &GPIO_Initstructure);
+	GPIO_Init(GPIOA, &GPIO_Initstructure);
 }
 
-/* ±¡Ä¤¿ª¹Ø£ºÄ¬ÈÏ¶Ï¿ª£¬°´ÏÂ½ÓÍ¨ */
-static uint8_t Key_Tactile(uint16_t GPIO_Pin)					// Ïû¶¶£º°´ÏÂÒ»´Î£¨°´ÏÂ ¡ú µÈ´ı ¡ú ËÉÊÖ£© 									
+/* è–„è†œå¼€å…³ï¼šé»˜è®¤æ–­å¼€ï¼ŒæŒ‰ä¸‹æ¥é€š */
+static uint8_t Key_Tactile(uint16_t GPIO_Pin)					// æ¶ˆæŠ–ï¼šæŒ‰ä¸‹ä¸€æ¬¡ï¼ˆæŒ‰ä¸‹ â†’ ç­‰å¾… â†’ æ¾æ‰‹ï¼‰ 									
 {	
-	if (GPIO_ReadInputDataBit(GPIOB, GPIO_Pin) == 0)			// Îª0£¬ÒòÎªÕâÀïÊÇÉÏÀ­ÊäÈë£¬°´ÏÂË²¼ä»á½ÓµØ
+	if (GPIO_ReadInputDataBit(GPIOA, GPIO_Pin) == 0)			// ä¸º0ï¼Œå› ä¸ºè¿™é‡Œæ˜¯ä¸Šæ‹‰è¾“å…¥ï¼ŒæŒ‰ä¸‹ç¬é—´ä¼šæ¥åœ°
 	{
 		Delay_ms(15);												
-		while(GPIO_ReadInputDataBit(GPIOB, GPIO_Pin) == 0);		// Ò»Ö±Ñ­»·£¬Ö±µ½±»´òÆÆ
+		while(GPIO_ReadInputDataBit(GPIOA, GPIO_Pin) == 0);		// ä¸€ç›´å¾ªç¯ï¼Œç›´åˆ°è¢«æ‰“ç ´
 		Delay_ms(15);					
 
 		return 1;	
@@ -28,14 +28,14 @@ static uint8_t Key_Tactile(uint16_t GPIO_Pin)					// Ïû¶¶£º°´ÏÂÒ»´Î£¨°´ÏÂ ¡ú µÈ´
 	return 0;
 }
 
-/* Ò¡Í· */
+/* æ‘‡å¤´ */
 uint8_t Key_Swing(void)
 {
-    return Key_Tactile(GPIO_Pin_1);
+    return Key_Tactile(GPIO_Pin_4);
 }                                                                                                                                                                                     
 
-/* µ²Î» */
+/* æŒ¡ä½ */
 uint8_t Key_Gear(void)
 {
-    return Key_Tactile(GPIO_Pin_11);
+    return Key_Tactile(GPIO_Pin_5);
 }

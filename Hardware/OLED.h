@@ -1,5 +1,3 @@
-//OLED在洞洞板上连接PB6-PB9，B6接GND，B7接VCC
-
 #ifndef __OLED_H
 #define __OLED_H
 
